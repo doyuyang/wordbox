@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단어상자</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root{
+  --paper:#E7E1D2;
+  --paper-deep:#DCD4BF;
+  --ink:#262420;
+  --ink-soft:#6b665b;
+  --wood:#5B4632;
+  --wood-dark:#3E2F21;
+  --stamp:#AE3B2E;
+  --stamp-dark:#8A2D22;
+  --celadon:#5F8074;
+  --celadon-bg:#E1E9E3;
+  --celadon-deep:#3C5349;
+  --card:#FBF7EE;
+  --shadow: rgba(38,36,32,0.22);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Noto Sans KR', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:640px;
+  margin:0 auto;
+  padding:40px 20px 80px;
+}
+
+/* header */
+.eyebrow{
+  font-size:12px;
+  letter-spacing:0.14em;
+  color:var(--ink-soft);
+  font-weight:500;
+  margin:0 0 10px;
+}
+h1{
+  font-family:'Noto Serif KR', serif;
+  font-weight:700;
+  font-size:clamp(32px,7vw,44px);
+  margin:0 0 8px;
+  line-height:1.15;
+  letter-spacing:-0.01em;
+}
+.sub{
+  font-size:14.5px;
+  color:var(--ink-soft);
+  margin:0 0 28px;
+  line-height:1.6;
+}
+.woodbar{
+  height:6px;
+  width:64px;
+  background:var(--wood);
+  border-radius:3px;
+  margin-bottom:28px;
+}
+
+/* filter chips */
+.filter-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.chip{
+  font-family:'Noto Sans KR', sans-serif;
+  font-size:13px;
+  padding:6px 13px;
+  border-radius:999px;
+  border:1px solid var(--celadon);
+  background:transparent;
+  color:var(--celadon-deep);
+  cursor:pointer;
+  transition:background 0.15s, color 0.15s;
+}
+.chip.active{
+  background:var(--celadon);
+  color:#fff;
+  border-color:var(--celadon);
+}
+.chip-empty{
+  font-size:13px;
+  color:var(--ink-soft);
+}
+
+/* draw section */
+.draw-box{
+  background:var(--card);
+  border-radius:14px;
+  padding:28px 24px 24px;
+  box-shadow:0 2px 10px var(--shadow);
+  margin-bottom:20px;
+  position:relative;
+  overflow:hidden;
+}
+.pool-info{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin-bottom:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.pool-info button{
+  background:none;
+  border:none;
+  color:var(--celadon-deep);
+  font-size:12.5px;
+  text-decoration:underline;
+  cursor:pointer;
+  padding:0;
+  font-family:inherit;
+}
+
+.stage{
+  min-height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:20px;
+}
+.result-card{
+  background:var(--paper);
+  border:1px solid var(--paper-deep);
+  border-radius:8px;
+  padding:26px 28px;
+  min-width:220px;
+  max-width:100%;
+  text-align:center;
+  position:relative;
+  box-shadow:0 6px 18px var(--shadow);
+  transform:rotate(-1.4deg);
+  opacity:0;
+}
+.result-card.show{
+  animation:cardIn 0.42s cubic-bezier(0.2,0.8,0.3,1) forwards;
+}
+@keyframes cardIn{
+  0%{opacity:0; transform:translateY(18px) rotate(-1.4deg) scale(0.96);}
+  100%{opacity:1; transform:translateY(0) rotate(-1.4deg) scale(1);}
+}
+.result-word{
+  font-family:'Noto Serif KR', serif;
+  font-weight:700;
+  font-size:clamp(26px,6vw,34px);
+  color:var(--ink);
+  word-break:keep-all;
+}
+.result-tags{
+  margin-top:12px;
+  display:flex;
+  gap:6px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.result-tags span{
+  font-size:11.5px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--celadon-bg);
+  color:var(--celadon-deep);
+}
+.stamp{
+  position:absolute;
+  top:-10px;
+  right:-8px;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:2px solid var(--stamp);
+  color:var(--stamp);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:700;
+  transform:rotate(12deg);
+  background:var(--card);
+}
+.stage-empty{
+  color:var(--ink-soft);
+  font-size:14px;
+  text-align:center;
+}
+
+.draw-btn{
+  display:block;
+  width:100%;
+  padding:15px;
+  border-radius:10px;
+  border:none;
+  background:var(--stamp);
+  color:#fff;
+  font-family:'Noto Serif KR', serif;
+  font-weight:700;
+  font-size:17px;
+  letter-spacing:0.02em;
+  cursor:pointer;
+  transition:background 0.15s, transform 0.1s;
+}
+.draw-btn:hover{ background:var(--stamp-dark); }
+.draw-btn:active{ transform:scale(0.98); }
+.draw-btn:disabled{
+  background:var(--paper-deep);
+  color:var(--ink-soft);
+  cursor:not-allowed;
+}
+
+.toggle-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:16px;
+  font-size:13px;
+  color:var(--ink-soft);
+}
+.toggle{
+  width:36px;
+  height:20px;
+  border-radius:999px;
+  background:var(--paper-deep);
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background 0.15s;
+}
+.toggle.on{ background:var(--celadon); }
+.toggle::after{
+  content:'';
+  position:absolute;
+  top:2px; left:2px;
+  width:16px; height:16px;
+  border-radius:50%;
+  background:#fff;
+  transition:left 0.15s;
+}
+.toggle.on::after{ left:18px; }
+
+/* history strip */
+.history-title{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin:24px 0 10px;
+  font-weight:500;
+}
+.history-strip{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:6px;
+}
+.history-item{
+  flex-shrink:0;
+  background:var(--card);
+  border:1px solid var(--paper-deep);
+  border-radius:6px;
+  padding:8px 14px;
+  font-size:13px;
+  font-family:'Noto Serif KR', serif;
+  font-weight:500;
+  color:var(--ink-soft);
+}
+
+/* management */
+.section-title{
+  font-family:'Noto Serif KR', serif;
+  font-weight:600;
+  font-size:18px;
+  margin:36px 0 14px;
+}
+.add-form{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.add-form input{
+  font-family:'Noto Sans KR', sans-serif;
+  font-size:14px;
+  padding:10px 12px;
+  border-radius:8px;
+  border:1px solid var(--paper-deep);
+  background:var(--card);
+  color:var(--ink);
+}
+.add-form input:focus{
+  outline:none;
+  border-color:var(--celadon);
+}
+.add-form .f-word{ flex:1 1 140px; }
+.add-form .f-tags{ flex:1 1 160px; }
+.add-form button{
+  padding:10px 18px;
+  border-radius:8px;
+  border:1px solid var(--wood);
+  background:var(--wood);
+  color:#fff;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  font-family:'Noto Sans KR', sans-serif;
+}
+.add-form button:hover{ background:var(--wood-dark); }
+
+.word-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.word-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--card);
+  border:1px solid var(--paper-deep);
+  border-radius:8px;
+  padding:7px 8px 7px 13px;
+  font-size:13.5px;
+}
+.word-chip .wc-word{
+  font-weight:500;
+}
+.word-chip .wc-tags{
+  color:var(--celadon-deep);
+  font-size:11.5px;
+}
+.word-chip .wc-del{
+  background:none;
+  border:none;
+  color:var(--ink-soft);
+  cursor:pointer;
+  font-size:15px;
+  line-height:1;
+  padding:2px 4px;
+}
+.word-chip .wc-del:hover{ color:var(--stamp); }
+
+.empty-note{
+  font-size:13.5px;
+  color:var(--ink-soft);
+  padding:14px 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">COPYWRITER'S WORD BOX</p>
+  <h1>단어상자</h1>
+  <p class="sub">막힐 땐 상자를 흔들어 보세요. 태그로 서랍을 골라 뽑거나, 상자 전체에서 뽑아요.</p>
+  <div class="woodbar"></div>
+
+  <div class="filter-row" id="filterRow"></div>
+
+  <div class="draw-box">
+    <div class="pool-info">
+      <span id="poolInfo">상자 속 0개</span>
+      <button id="resetDrawnBtn" style="display:none;">뽑은 기록 초기화</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <p class="stage-empty">아직 뽑은 단어가 없어요. 아래에서 뽑아보세요.</p>
+    </div>
+
+    <button class="draw-btn" id="drawBtn">단어 뽑기</button>
+
+    <div class="toggle-row">
+      <div class="toggle" id="noRepeatToggle"></div>
+      <span>다 뽑을 때까지 같은 단어 안 겹치기</span>
+    </div>
+  </div>
+
+  <p class="history-title">최근 뽑은 단어</p>
+  <div class="history-strip" id="historyStrip">
+    <span class="chip-empty">아직 없어요</span>
+  </div>
+
+  <p class="section-title">상자 속 단어 관리</p>
+  <div class="add-form">
+    <input type="text" class="f-word" id="wordInput" placeholder="단어 (예: 잔물결)">
+    <input type="text" class="f-tags" id="tagsInput" placeholder="태그, 쉼표로 구분 (예: 감성, 바다)">
+    <button id="addBtn">넣기</button>
+  </div>
+  <div class="word-list" id="wordList"></div>
+
+</div>
+
+<script>
+var STORAGE_KEY = 'wordbox-data';
+var state = null;
+var activeTags = new Set();
+
+var seedWords = [
+  {id:'s1', text:'고요', tags:['감성']},
+  {id:'s2', text:'여백', tags:['감성','미니멀']},
+  {id:'s3', text:'첫눈', tags:['계절']},
+  {id:'s4', text:'잔상', tags:['감성']},
+  {id:'s5', text:'밀물', tags:['바다']},
+  {id:'s6', text:'뒤척임', tags:['밤']},
+  {id:'s7', text:'숨결', tags:['감성']},
+  {id:'s8', text:'틈', tags:['미니멀']}
+];
+
+function defaultState(){
+  return { words: seedWords.slice(), history: [], drawnIds: [], noRepeat: false };
+}
+
+async function loadState(){
+  try{
+    var res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+    } else {
+      state = defaultState();
+      await saveState();
+    }
+  } catch(e){
+    state = defaultState();
+    try{ await saveState(); } catch(e2){}
+  }
+  renderAll();
+}
+
+async function saveState(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  } catch(e){
+    console.error('저장 실패', e);
+  }
+}
+
+function uid(){
+  return 'w' + Date.now() + Math.floor(Math.random()*1000);
+}
+
+function getAllTags(){
+  var set = new Set();
+  state.words.forEach(function(w){
+    (w.tags||[]).forEach(function(t){ set.add(t); });
+  });
+  return Array.from(set);
+}
+
+function getPool(){
+  var pool = state.words;
+  if(activeTags.size > 0){
+    pool = pool.filter(function(w){
+      return (w.tags||[]).some(function(t){ return activeTags.has(t); });
+    });
+  }
+  if(state.noRepeat){
+    var drawnSet = new Set(state.drawnIds);
+    var remaining = pool.filter(function(w){ return !drawnSet.has(w.id); });
+    if(remaining.length === 0 && pool.length > 0){
+      state.drawnIds = [];
+      remaining = pool;
+    }
+    return remaining;
+  }
+  return pool;
+}
+
+function renderFilters(){
+  var row = document.getElementById('filterRow');
+  var tags = getAllTags();
+  row.innerHTML = '';
+  if(tags.length === 0){
+    row.innerHTML = '<span class="chip-empty">태그를 추가하면 여기서 골라 뽑을 수 있어요</span>';
+    return;
+  }
+  tags.forEach(function(tag){
+    var chip = document.createElement('button');
+    chip.className = 'chip' + (activeTags.has(tag) ? ' active' : '');
+    chip.textContent = tag;
+    chip.onclick = function(){
+      if(activeTags.has(tag)) activeTags.delete(tag);
+      else activeTags.add(tag);
+      renderFilters();
+      renderPoolInfo();
+    };
+    row.appendChild(chip);
+  });
+}
+
+function renderPoolInfo(){
+  var pool = getPool();
+  document.getElementById('poolInfo').textContent = '상자 속 ' + pool.length + '개 중에서 뽑아요';
+  document.getElementById('drawBtn').disabled = pool.length === 0;
+  document.getElementById('resetDrawnBtn').style.display = state.noRepeat ? 'inline' : 'none';
+}
+
+function renderHistory(){
+  var strip = document.getElementById('historyStrip');
+  if(state.history.length === 0){
+    strip.innerHTML = '<span class="chip-empty">아직 없어요</span>';
+    return;
+  }
+  strip.innerHTML = '';
+  state.history.forEach(function(h){
+    var el = document.createElement('div');
+    el.className = 'history-item';
+    el.textContent = h.text;
+    strip.appendChild(el);
+  });
+}
+
+function renderWordList(){
+  var list = document.getElementById('wordList');
+  if(state.words.length === 0){
+    list.innerHTML = '<p class="empty-note">아직 단어가 없어요. 위에서 단어를 넣어보세요.</p>';
+    return;
+  }
+  list.innerHTML = '';
+  state.words.forEach(function(w){
+    var chip = document.createElement('div');
+    chip.className = 'word-chip';
+    var tagsText = (w.tags && w.tags.length) ? w.tags.join(', ') : '';
+    chip.innerHTML =
+      '<span class="wc-word">' + escapeHtml(w.text) + '</span>' +
+      (tagsText ? '<span class="wc-tags">' + escapeHtml(tagsText) + '</span>' : '') +
+      '<button class="wc-del" aria-label="삭제">\u00D7</button>';
+    chip.querySelector('.wc-del').onclick = function(){ deleteWord(w.id); };
+    list.appendChild(chip);
+  });
+}
+
+function escapeHtml(s){
+  var div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function renderAll(){
+  renderFilters();
+  renderPoolInfo();
+  renderHistory();
+  renderWordList();
+  document.getElementById('noRepeatToggle').className = 'toggle' + (state.noRepeat ? ' on' : '');
+}
+
+function draw(){
+  var pool = getPool();
+  if(pool.length === 0) return;
+  var picked = pool[Math.floor(Math.random() * pool.length)];
+
+  var stage = document.getElementById('stage');
+  stage.innerHTML = '';
+  var card = document.createElement('div');
+  card.className = 'result-card';
+  var tagsHtml = (picked.tags && picked.tags.length)
+    ? '<div class="result-tags">' + picked.tags.map(function(t){ return '<span>' + escapeHtml(t) + '</span>'; }).join('') + '</div>'
+    : '';
+  card.innerHTML =
+    '<div class="stamp">뽑음</div>' +
+    '<div class="result-word">' + escapeHtml(picked.text) + '</div>' +
+    tagsHtml;
+  stage.appendChild(card);
+  requestAnimationFrame(function(){ card.classList.add('show'); });
+
+  state.history.unshift({ text: picked.text, ts: Date.now() });
+  if(state.history.length > 12) state.history = state.history.slice(0,12);
+
+  if(state.noRepeat){
+    state.drawnIds.push(picked.id);
+  }
+
+  saveState();
+  renderHistory();
+  renderPoolInfo();
+}
+
+function deleteWord(id){
+  state.words = state.words.filter(function(w){ return w.id !== id; });
+  state.drawnIds = state.drawnIds.filter(function(i){ return i !== id; });
+  saveState();
+  renderFilters();
+  renderPoolInfo();
+  renderWordList();
+}
+
+function addWord(){
+  var wordInput = document.getElementById('wordInput');
+  var tagsInput = document.getElementById('tagsInput');
+  var text = wordInput.value.trim();
+  if(!text) return;
+  var tags = tagsInput.value.split(',').map(function(t){ return t.trim(); }).filter(Boolean);
+  state.words.push({ id: uid(), text: text, tags: tags });
+  wordInput.value = '';
+  tagsInput.value = '';
+  wordInput.focus();
+  saveState();
+  renderFilters();
+  renderPoolInfo();
+  renderWordList();
+}
+
+document.getElementById('drawBtn').onclick = draw;
+document.getElementById('addBtn').onclick = addWord;
+document.getElementById('wordInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') addWord();
+});
+document.getElementById('tagsInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') addWord();
+});
+document.getElementById('noRepeatToggle').onclick = function(){
+  state.noRepeat = !state.noRepeat;
+  if(state.noRepeat) state.drawnIds = [];
+  saveState();
+  renderAll();
+};
+document.getElementById('resetDrawnBtn').onclick = function(){
+  state.drawnIds = [];
+  saveState();
+  renderPoolInfo();
+};
+
+loadState();
+</script>
+</body>
+</html>
